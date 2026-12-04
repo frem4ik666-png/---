@@ -43,6 +43,10 @@ jobs:
 
           npx cap add android
           
+          # Жестко фиксируем горизонтальную ориентацию экрана (Landscape)
+          sed -i 's|<activity|<activity android:screenOrientation="sensorLandscape"|g' android/app/src/main/AndroidManifest.xml
+          
+          # Включаем полный экран без верхней шторки
           sed -i 's|<style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">|<style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar"><item name="android:windowFullscreen">true</item>|g' android/app/src/main/res/values/styles.xml || true
           
           if [ -f ../icon.png ]; then
