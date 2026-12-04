@@ -14,13 +14,13 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
-      - name: Setup Java 17
-        uses: actions/setup-java@v4
+      - name: Setup Java 21
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Build APK and AAB
         run: |
@@ -31,7 +31,7 @@ jobs:
           mkdir www
           cp ../index.html www/index.html
           npx cap add android
-          sed -i 's/Theme.AppCompat.Light.DarkActionBar/Theme.AppCompat.NoActionBar.FullScreen/g' android/app/src/main/res/values/styles.xml
+          sed -i 's/Theme.AppCompat.Light.DarkActionBar/Theme.AppCompat.NoActionBar.FullScreen/g' android/app/src/main/res/values/styles.xml || true
           
           if [ -f ../icon.png ]; then
             find android/app/src/main/res -name "ic_launcher*.png" -exec cp ../icon.png {} \;
@@ -43,11 +43,14 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease bundleRelease
           
-          jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore ../release.keystore -storepass 123456 app/build/outputs/apk/release/app-release-unsigned.apk keeper
-          $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | tail -n 1)/zipalign -v 4 app/build/outputs/apk/release/app-release-unsigned.apk app/build/outputs/apk/release/Put-Khranitelya.apk
+          UNSIGNED_APK=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          BUILD_TOOLS=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | tail -n 1)
+          $BUILD_TOOLS/zipalign -v -p 4 "$UNSIGNED_APK" app/build/outputs/apk/release/aligned.apk
+          $BUILD_TOOLS/apksigner sign --ks ../release.keystore --ks-pass pass:123456 --key-pass pass:123456 --out app/build/outputs/apk/release/Put-Khranitelya.apk app/build/outputs/apk/release/aligned.apk
           
-          jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore ../release.keystore -storepass 123456 app/build/outputs/bundle/release/app-release.aab keeper
-          mv app/build/outputs/bundle/release/app-release.aab app/build/outputs/bundle/release/Put-Khranitelya.aab
+          AAB_FILE=$(find app/build/outputs/bundle/release -name "*.aab" | head -n 1)
+          jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore ../release.keystore -storepass 123456 "$AAB_FILE" keeper
+          cp "$AAB_FILE" app/build/outputs/bundle/release/Put-Khranitelya.aab
 
       - name: Upload APK and AAB
         uses: actions/upload-artifact@v4
