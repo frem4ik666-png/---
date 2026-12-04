@@ -5,6 +5,9 @@ on:
   push:
     branches: [ main, master ]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -53,10 +56,11 @@ jobs:
           jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore ../release.keystore -storepass 123456 "$AAB_FILE" keeper
           cp "$AAB_FILE" app/build/outputs/bundle/release/Put-Khranitelya.aab
 
-      - name: Upload APK and AAB
-        uses: actions/upload-artifact@v4
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: Put-Khranitelya-Release
-          path: |
+          tag_name: v1.0.${{ github.run_number }}
+          name: "Путь Хранителя (Сборка #${{ github.run_number }})"
+          files: |
             app/android/app/build/outputs/apk/release/Put-Khranitelya.apk
             app/android/app/build/outputs/bundle/release/Put-Khranitelya.aab
