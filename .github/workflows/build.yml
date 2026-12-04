@@ -31,7 +31,8 @@ jobs:
           mkdir www
           cp ../index.html www/index.html
           npx cap add android
-          sed -i 's/Theme.AppCompat.Light.DarkActionBar/Theme.AppCompat.NoActionBar.FullScreen/g' android/app/src/main/res/values/styles.xml || true
+          
+          sed -i 's|<style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">|<style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar"><item name="android:windowFullscreen">true</item>|g' android/app/src/main/res/values/styles.xml || true
           
           if [ -f ../icon.png ]; then
             find android/app/src/main/res -name "ic_launcher*.png" -exec cp ../icon.png {} \;
