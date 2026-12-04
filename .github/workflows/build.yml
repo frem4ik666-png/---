@@ -32,7 +32,20 @@ jobs:
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "Путь Хранителя" "com.keeper.path" --web-dir www
           mkdir www
-          cp ../index.html www/index.html
+          
+          # Копируем ВСЕ файлы игры из репозитория в www (кроме служебных)
+          rsync -av --exclude='app' --exclude='.git' --exclude='.github' --exclude='icon.png' ../ www/
+          
+          # Делаем фон заставки черным и мгновенным
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.keeper.path",
+            "appName": "Путь Хранителя",
+            "webDir": "www",
+            "backgroundColor": "#000000"
+          }
+          EOF
+
           npx cap add android
           
           sed -i 's|<style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">|<style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar"><item name="android:windowFullscreen">true</item>|g' android/app/src/main/res/values/styles.xml || true
