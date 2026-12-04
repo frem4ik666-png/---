@@ -5,9 +5,6 @@ on:
   push:
     branches: [ main, master ]
 
-permissions:
-  contents: write
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -33,10 +30,8 @@ jobs:
           npx cap init "Путь Хранителя" "com.keeper.path" --web-dir www
           mkdir www
           
-          # Копируем ВСЕ файлы игры из репозитория в www (кроме служебных)
           rsync -av --exclude='app' --exclude='.git' --exclude='.github' --exclude='icon.png' ../ www/
           
-          # Делаем фон заставки черным и мгновенным
           cat << 'EOF' > capacitor.config.json
           {
             "appId": "com.keeper.path",
@@ -69,11 +64,10 @@ jobs:
           jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore ../release.keystore -storepass 123456 "$AAB_FILE" keeper
           cp "$AAB_FILE" app/build/outputs/bundle/release/Put-Khranitelya.aab
 
-      - name: Create Release
-        uses: softprops/action-gh-release@v2
+      - name: Upload APK and AAB
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: "Путь Хранителя (Сборка #${{ github.run_number }})"
-          files: |
+          name: Put-Khranitelya-Release
+          path: |
             app/android/app/build/outputs/apk/release/Put-Khranitelya.apk
             app/android/app/build/outputs/bundle/release/Put-Khranitelya.aab
